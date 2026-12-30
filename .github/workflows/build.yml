@@ -87,7 +87,7 @@ jobs:
       - name: Spakuj JAR i JAD
         run: |
           set -euo pipefail
-          cp "$PROJ"/res/* build/verified/
+          sh "$PROJ/tools/pack.sh" "$PROJ/res" build/verified
           jar cfm dist/HoopMaestro.jar "$PROJ/manifest.mf" -C build/verified .
           size=$(stat -c%s dist/HoopMaestro.jar)
           {
@@ -100,6 +100,11 @@ jobs:
             grep -q "^$key" dist/HoopMaestro.jad || { echo "::error::U manifestu fali $key"; exit 1; }
           done
           unzip -l dist/HoopMaestro.jar
+          grep -q '^menu_bg=' build/verified/assets.txt || echo "::warning::Nema pozadine u res/"
+          grep -q '^menu_music=' build/verified/assets.txt || echo "::warning::Nema muzike u res/"
+          cut -d= -f2- build/verified/assets.txt | while read -r r; do
+            unzip -l dist/HoopMaestro.jar "${r#/}" >/dev/null || { echo "::error::U JAR-u fali $r"; exit 1; }
+          done
           cat dist/HoopMaestro.jad
 
       - uses: actions/upload-artifact@v7
