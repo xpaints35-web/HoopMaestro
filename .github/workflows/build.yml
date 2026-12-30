@@ -87,7 +87,7 @@ jobs:
       - name: Spakuj JAR i JAD
         run: |
           set -euo pipefail
-          cp "$PROJ/res/icon.png" build/verified/
+          cp "$PROJ"/res/* build/verified/
           jar cfm dist/HoopMaestro.jar "$PROJ/manifest.mf" -C build/verified .
           size=$(stat -c%s dist/HoopMaestro.jar)
           {
